@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071117" />
+    <meta name="description" content="Search Minecraft players, explore skins, capes, name history and optional DonutSMP stats." />
+    <title>UserDB — Minecraft Player Lookup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="mountain mountain-back"></div>
+      <div class="mountain mountain-front"></div>
+      <div class="mist"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="UserDB home">
+        <span class="brand-cube"><span></span></span>
+        <span>User<span>DB</span></span>
+      </a>
+    </header>
+
+    <main>
+      <section class="hero-copy">
+        <p class="eyebrow">Minecraft identity explorer</p>
+        <h1>Find any Minecraft player.</h1>
+        <p>Look up skins, capes, name history and DonutSMP stats.</p>
+      </section>
+
+      <form class="search" id="search-form" role="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <label class="sr-only" for="username">Minecraft username</label>
+        <input id="username" name="username" type="text" minlength="2" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a Java username…" />
+        <kbd>/</kbd>
+        <button type="submit">Search player</button>
+      </form>
+
+      <div class="notice error-notice" id="error" role="alert" hidden></div>
+
+      <section class="profile-shell" id="profile" aria-live="polite">
+        <div class="profile-loader" id="loader">
+          <div class="loader-cube"></div>
+          <p>Loading player data…</p>
+        </div>
+
+        <div class="profile-content" id="profile-content" hidden>
+          <aside class="showcase">
+            <div class="render-wrap">
+              <div class="render-glow"></div>
+              <canvas id="live-skin" hidden aria-label="3D skin. Drag to rotate."></canvas>
+              <img id="body-render" class="body-render" alt="Player skin render" />
+              <div class="platform"><span></span></div>
+            </div>
+
+            <div class="render-controls">
+              <button class="mini-button" id="spin-button" type="button"><span class="rotate-icon">↻</span> Spin</button>
+              <button class="mini-button" id="cape-side" type="button">Cape side</button>
+              <select id="cape-source" class="mini-button" aria-label="Viewer cape"><option value="none">Cape off</option><option value="mojang">Mojang</option><option value="optifine">OptiFine</option></select>
+              <button class="mini-button push" id="download-skin" type="button">Download skin</button>
+            </div>
+
+            <button class="gallery-card" id="gallery-button" type="button">
+              <span class="cape-preview"><canvas id="cape-thumb" aria-hidden="true"></canvas></span>
+              <span><b>Open cape gallery</b><small id="cape-summary">No capes found</small></span>
+              <i>›</i>
+            </button>
+          </aside>
+
+          <article class="details">
+            <div class="identity">
+              <img id="avatar" class="avatar" alt="Player avatar" />
+              <div>
+                <div class="name-line"><h2 id="display-name">Player</h2><span class="verified" title="Verified Minecraft profile">◆</span></div>
+                <p><span id="edition">Minecraft Java Edition</span><span class="dot">•</span><span id="model">Classic model</span></p>
+              </div>
+              <a class="namemc-link" id="namemc-link" target="_blank" rel="noopener">NameMC ↗</a>
+            </div>
+
+            <div class="info-list">
+              <div class="info-row"><span>Donut money</span><strong id="donut-money"></strong></div>
+              <div class="info-row"><span>Username</span><strong id="username-value"></strong><button class="copy-button" id="copy-username" type="button">Copy</button></div>
+              <div class="info-row"><span>UUID</span><strong class="uuid" id="uuid-value"></strong><button class="copy-button" id="copy-uuid" type="button">Copy</button></div>
+              <div class="info-row"><span>Active cape</span><strong class="cape-name" id="active-cape"></strong></div>
+            </div>
+
+            <div class="section-heading"><h3>Player snapshot</h3><span id="last-checked"></span></div>
+            <div class="stats-grid">
+              <div class="stat-card"><span class="stat-icon cyan">◫</span><small>Known capes</small><strong id="cape-count">0</strong><p>Current and historical</p></div>
+              <div class="stat-card"><span class="stat-icon amber">⌁</span><small>Name records</small><strong id="name-count">0</strong><p>Publicly observed</p></div>
+              <div class="stat-card"><span class="stat-icon rose">◇</span><small>Skin records</small><strong id="skin-count">0</strong><p>Tracked appearances</p></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="lower-grid" id="lower-content" hidden>
+        <article class="panel history-panel">
+          <div class="panel-title"><div><p class="eyebrow">Identity trail</p><h3>Username history</h3></div><span id="history-count"></span></div>
+          <div class="timeline" id="name-history"></div>
+        </article>
+
+        <article class="panel donut-panel">
+          <div class="panel-title"><div><p class="eyebrow donut">DonutSMP</p><h3>Player stats</h3></div><img class="donut-mark" src="/donutsmp.png" width="40" height="40" alt=""></div>
+          <div id="donut-content"></div>
+        </article>
+      </section>
+
+      <footer><span>UserDB</span><p>Public data can be incomplete. UserDB is not affiliated with Mojang or Microsoft.</p></footer>
+    </main>
+
+    <dialog class="cape-dialog" id="cape-dialog">
+      <div class="dialog-head"><div><p class="eyebrow">Cosmetics</p><h2 id="cape-dialog-title">Cape library</h2></div><button id="close-dialog" type="button" aria-label="Close cape gallery">×</button></div>
+      <div class="cape-grid" id="cape-grid"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/vendor/skinview3d.js" defer></script>
+    <script src="/viewer.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
